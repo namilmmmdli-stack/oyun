@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ədədi tap</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #2c5282;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+    }
+    .oyun {
+      background-color: white;
+      width: 100%;
+      max-width: 360px;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    h1 {
+      color: #2c5282;
+      margin-bottom: 10px;
+    }
+    #mesaj {
+      min-height: 50px;
+      font-size: 18px;
+      margin: 20px 0;
+    }
+    input {
+      width: 90px;
+      padding: 10px;
+      font-size: 18px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      text-align: center;
+    }
+    button {
+      background-color: #2c5282;
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #yenidən {
+      display: none;
+      margin: 15px auto 0;
+      background-color: #38a169;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="oyun">
+    <h1>Ədədi tap</h1>
+    <p>1-dən 100-ə qədər ədəd fikirləşdim.</p>
+    <div id="mesaj">Tapa bilərsən?</div>
+    <input type="number" id="tapmaca" min="1" max="100">
+    <button id="yoxla">Yoxla</button>
+    <p id="say"></p>
+    <button id="yenidən">Yenidən oyna</button>
+  </div>
+
+  <script>
+    let gizliEded = Math.floor(Math.random() * 100) + 1;
+    let cehdSayi = 0;
+
+    const input = document.getElementById('tapmaca');
+    const mesaj = document.getElementById('mesaj');
+    const say = document.getElementById('say');
+    const yoxlaDuymesi = document.getElementById('yoxla');
+    const yenidenDuymesi = document.getElementById('yenidən');
+
+    function yoxla() {
+      const ded = Number(input.value);
+
+      if (ded < 1 || ded > 100 || input.value === '') {
+        mesaj.textContent = 'Zəhmət olmasa 1-100 arası ədəd yaz.';
+        return;
+      }
+
+      cehdSayi = cehdSayi + 1;
+      say.textContent = 'Cəhd sayı: ' + cehdSayi;
+
+      if (ded === gizliEded) {
+        mesaj.textContent = '🎉 Tapdın! Ədəd ' + gizliEded + ' idi.';
+        yoxlaDuymesi.disabled = true;
+        yenidenDuymesi.style.display = 'block';
+      } else if (ded < gizliEded) {
+        mesaj.textContent = '⬆️ Daha böyük ədəd yaz.';
+      } else {
+        mesaj.textContent = '⬇️ Daha kiçik ədəd yaz.';
+      }
+
+      input.value = '';
+      input.focus();
+    }
+
+    function yenidenBasla() {
+      gizliEded = Math.floor(Math.random() * 100) + 1;
+      cehdSayi = 0;
+      mesaj.textContent = 'Tapa bilərsən?';
+      say.textContent = '';
+      yoxlaDuymesi.disabled = false;
+      yenidenDuymesi.style.display = 'none';
+    }
+
+    yoxlaDuymesi.addEventListener('click', yoxla);
+    yenidenDuymesi.addEventListener('click', yenidenBasla);
+    input.addEventListener('keydown', function (hadise) {
+      if (hadise.key === 'Enter') {
+        yoxla();
+      }
+    });
+  </script>
+
+</body>
+</html>
