@@ -18,7 +18,7 @@
     .oyun {
       background-color: white;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       padding: 30px;
       border-radius: 12px;
       text-align: center;
@@ -27,10 +27,29 @@
       color: #2c5282;
       margin-bottom: 10px;
     }
+    .secimler {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    select {
+      padding: 8px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e0;
+    }
+    #novbe {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2c5282;
+      margin: 10px 0;
+    }
     #mesaj {
       min-height: 50px;
       font-size: 18px;
-      margin: 20px 0;
+      margin: 10px 0;
     }
     input {
       width: 90px;
@@ -49,7 +68,16 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    #yenidən {
+    #lovhe {
+      background-color: #f0f4f8;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 20px;
+      white-space: pre-line;
+      text-align: left;
+      line-height: 1.8;
+    }
+    #yeniden {
       display: none;
       margin: 15px auto 0;
       background-color: #38a169;
@@ -60,66 +88,127 @@
 
   <div class="oyun">
     <h1>Ədədi tap</h1>
-    <p>1-dən 100-ə qədər ədəd fikirləşdim.</p>
+
+    <div class="secimler">
+      <select id="oyuncuSayi">
+        <option value="1">1 oyunçu</option>
+        <option value="2" selected>2 oyunçu</option>
+        <option value="3">3 oyunçu</option>
+      </select>
+      <select id="seviyye">
+        <option value="50">Asan (1-50)</option>
+        <option value="100" selected>Orta (1-100)</option>
+        <option value="1000">Çətin (1-1000)</option>
+      </select>
+    </div>
+
+    <p id="tesvir"></p>
+    <div id="novbe"></div>
     <div id="mesaj">Tapa bilərsən?</div>
-    <input type="number" id="tapmaca" min="1" max="100">
+    <input type="number" id="tapmaca">
     <button id="yoxla">Yoxla</button>
-    <p id="say"></p>
-    <button id="yenidən">Yenidən oyna</button>
+    <button id="yeniden">Yeni raund</button>
+    <div id="lovhe"></div>
   </div>
 
   <script>
-    let gizliEded = Math.floor(Math.random() * 100) + 1;
-    let cehdSayi = 0;
+    let maks = 100;
+    let gizliEded = 0;
+    let oyuncuSayi = 2;
+    let novbe = 0;
+    let xallar = [0, 0, 0];
+    let cehdler = [0, 0, 0];
 
-    const input = document.getElementById('tapmaca');
+    const oyuncuSecimi = document.getElementById('oyuncuSayi');
+    const seviyye = document.getElementById('seviyye');
+    const tesvir = document.getElementById('tesvir');
+    const novbeYazi = document.getElementById('novbe');
     const mesaj = document.getElementById('mesaj');
-    const say = document.getElementById('say');
+    const input = document.getElementById('tapmaca');
     const yoxlaDuymesi = document.getElementById('yoxla');
-    const yenidenDuymesi = document.getElementById('yenidən');
+    const yenidenDuymesi = document.getElementById('yeniden');
+    const lovhe = document.getElementById('lovhe');
+
+    function lovheniYenile() {
+      const setirler = [];
+      for (let i = 0; i < oyuncuSayi; i++) {
+        setirler.push('Oyunçu ' + (i + 1) + ': ' + xallar[i] + ' xal (bu raundda ' + cehdler[i] + ' cəhd)');
+      }
+      lovhe.textContent = setirler.join('\n');
+    }
+
+    function novbeniGoster() {
+      if (oyuncuSayi === 1) {
+        novbeYazi.textContent = '';
+      } else {
+        novbeYazi.textContent = '👉 Növbə: Oyunçu ' + (novbe + 1);
+      }
+    }
+
+    function yeniRaund() {
+      maks = Number(seviyye.value);
+      gizliEded = Math.floor(Math.random() * maks) + 1;
+      novbe = 0;
+      cehdler = [0, 0, 0];
+
+      tesvir.textContent = '1-dən ' + maks + '-ə qədər ədəd fikirləşdim.';
+      mesaj.textContent = 'Tapa bilərsən?';
+      input.value = '';
+      yoxlaDuymesi.disabled = false;
+      yenidenDuymesi.style.display = 'none';
+      novbeniGoster();
+      lovheniYenile();
+    }
+
+    function oyuncuSayiDeyisdi() {
+      oyuncuSayi = Number(oyuncuSecimi.value);
+      xallar = [0, 0, 0];
+      yeniRaund();
+    }
 
     function yoxla() {
       const ded = Number(input.value);
 
-      if (ded < 1 || ded > 100 || input.value === '') {
-        mesaj.textContent = 'Zəhmət olmasa 1-100 arası ədəd yaz.';
+      if (input.value === '' || ded < 1 || ded > maks) {
+        mesaj.textContent = 'Zəhmət olmasa 1-' + maks + ' arası ədəd yaz.';
         return;
       }
 
-      cehdSayi = cehdSayi + 1;
-      say.textContent = 'Cəhd sayı: ' + cehdSayi;
+      cehdler[novbe] = cehdler[novbe] + 1;
+      const kim = 'Oyunçu ' + (novbe + 1);
 
       if (ded === gizliEded) {
-        mesaj.textContent = '🎉 Tapdın! Ədəd ' + gizliEded + ' idi.';
+        xallar[novbe] = xallar[novbe] + 1;
+        mesaj.textContent = '🎉 ' + kim + ' tapdı! Ədəd ' + gizliEded + ' idi.';
+        novbeYazi.textContent = '';
         yoxlaDuymesi.disabled = true;
-        yenidenDuymesi.style.display = 'block';
-      } else if (ded < gizliEded) {
-        mesaj.textContent = '⬆️ Daha böyük ədəd yaz.';
+        yenidenDuymesi.style.display = 'inline-block';
       } else {
-        mesaj.textContent = '⬇️ Daha kiçik ədəd yaz.';
+        if (ded < gizliEded) {
+          mesaj.textContent = kim + ': ' + ded + ' → ⬆️ daha böyük.';
+        } else {
+          mesaj.textContent = kim + ': ' + ded + ' → ⬇️ daha kiçik.';
+        }
+        novbe = (novbe + 1) % oyuncuSayi;
+        novbeniGoster();
       }
 
+      lovheniYenile();
       input.value = '';
       input.focus();
     }
 
-    function yenidenBasla() {
-      gizliEded = Math.floor(Math.random() * 100) + 1;
-      cehdSayi = 0;
-      mesaj.textContent = 'Tapa bilərsən?';
-      say.textContent = '';
-      yoxlaDuymesi.disabled = false;
-      yenidenDuymesi.style.display = 'none';
-    }
-
     yoxlaDuymesi.addEventListener('click', yoxla);
-    yenidenDuymesi.addEventListener('click', yenidenBasla);
+    yenidenDuymesi.addEventListener('click', yeniRaund);
+    seviyye.addEventListener('change', yeniRaund);
+    oyuncuSecimi.addEventListener('change', oyuncuSayiDeyisdi);
     input.addEventListener('keydown', function (hadise) {
       if (hadise.key === 'Enter') {
         yoxla();
       }
-      
     });
+
+    oyuncuSayiDeyisdi();
   </script>
 
 </body>
